@@ -1,6 +1,6 @@
 # AI Workflow Enablement Platform
 
-A shipped, production AI automation platform that reduced manual clinical documentation effort by 80–85% per chart. Built to demonstrate how high-friction internal workflows can be discovered, scoped, automated, and operationalized quickly - in a regulated environment, with measurable impact.
+A shipped, production AI automation platform that turns hospital discharge documents, including scanned faxes, into structured clinical summaries. Built to demonstrate how high-friction internal workflows can be discovered, scoped, automated, and operationalized quickly - in a regulated environment, with measurable impact.
 
 The initial workflow automates inpatient discharge summarization, but the architecture is intentionally reusable: the same ingestion, redaction, prompt, output, and observability patterns apply to any document-heavy internal workflow.
 
@@ -8,26 +8,15 @@ The initial workflow automates inpatient discharge summarization, but the archit
 
 | Workflow | Before | After | Impact |
 |---|---:|---:|---:|
-| Inpatient discharge abstraction | 15–20 min/chart | ~11–12 seconds end-to-end | ~85% time reduction |
+| Inpatient discharge abstraction | Manual abstraction, estimated at 15–20 min/chart | ~11–12 seconds pipeline processing in one validated run | Processing time only; clinician review time and net effort saved not yet measured |
 | Scanned/faxed document handling | Manual review or separate OCR step | Single automated ingestion path | Eliminated manual routing |
-| EMR-ready formatting | Manual restructuring by staff | Structured Markdown/RTF output | Zero reformatting effort |
+| EMR-ready formatting | Manual restructuring by staff | Structured Markdown/RTF output | No manual restructuring step in the pipeline |
 | PHI handling safeguards | Ad hoc/manual process risk | Boundary redaction + transient processing | Repeatable, auditable control |
 | Operational visibility | Limited run-level traceability | Structured run metadata: model, version, tokens, cost | Full per-run audit trail |
 
-### Live Production Data - First 3 Months
+### Live Production Data - July 19 to October 20, 2026
 
-The pipeline has been running in production against real patient records for three months since initial deployment. Figures pulled directly from Azure Cost Management:
-
-| Metric | Value |
-|---|---:|
-| Pages processed | 8,735 |
-| Document runs | ~500–550 |
-| Total Azure cost | $27.30 |
-| **Blended cost per document** | **~$0.05** |
-
-*Document runs in this table are an estimate made before the counting method below; the cost per document is not re-verified.*
-
-### Live Production Data - 93 day historical view
+From July 19 through October 20, 2026, the pipeline processed 4,003 OCR submissions and 87,187 pages. Azure charges totaled $371.22, about $0.09 per submission, including reprocessing. A submission is not a unique chart or document.
 
 Billed Azure actuals for 2026-07-19 to 2026-10-20 from Azure Cost Management, generated 2026-10-20:
 
@@ -42,19 +31,19 @@ Billed Azure actuals for 2026-07-19 to 2026-10-20 from Azure Cost Management, ge
 
 | Metric | Value |
 |---|---:|
-| Documents processed | 4,003 |
+| OCR submissions processed | 4,003 |
 | Pages processed | 87,187 |
 | Total billed | $371.22 |
-| **Blended cost per document** | **~$0.09** |
+| **Blended cost per submission** | **~$0.09** |
 
-Daily spend fell in each period, and the split between summarization (Azure OpenAI) and OCR (Document Intelligence) held steady at roughly 60/40. Documents are counted from Azure Monitor as Document Intelligence analyze calls, one per document submitted; a document reprocessed counts again. Documents in this window average about 22 pages, and cost per page is about $0.004.
+Daily spend fell in each period, and the split between summarization (Azure OpenAI) and OCR (Document Intelligence) held steady at roughly 60/40. Submissions are counted from Azure Monitor as Document Intelligence analyze calls, one per document submitted; a document reprocessed counts again, so the count is not a count of unique charts. Submissions in this window average about 22 pages, and cost per page is about $0.004. These figures come from the published reconciliation of 2026-10-20 and have not been rechecked against Azure billing since.
 
-Cost per document is logged and queryable after every run. As volume grows, provisioned throughput (PTU) becomes an option for the model side: it replaces per-token billing with a fixed hourly reservation, which lowers unit cost once sustained utilization passes break-even.
+Cost is logged per run and queryable. As volume grows, provisioned throughput (PTU) becomes an option for the model side: it replaces per-token billing with a fixed hourly reservation, which lowers unit cost once sustained utilization passes break-even.
 
 Volume is planned to scale approximately 8x over the next three months.
 
 **First validated production run** - 11-page scanned fax (GFI FaxMaker, no native text layer):
-- Full summary produced, no truncation, ~11–12 seconds end-to-end
+- Full summary produced, no truncation, ~11–12 seconds of pipeline processing for this run (machine time, not a measure of human effort saved)
 - Clinical complexity: ICU admission, nonconvulsive status epilepticus, multi-substance withdrawal, 5 active consults, complex discharge medication regimen
 
 [Full executive brief and cost breakdown →](https://github.com/Aptica-Solutions/a-portfolio-clinical-summary/wiki/Executive-Brief)
@@ -117,7 +106,7 @@ Operationalizing AI workflows requires more than working code. This project incl
 | Capability | Evidence In This Portfolio |
 |---|---|
 | Rapidly ship useful AI workflows | Fully automated discharge summarization workflow built and operationalized |
-| Reduce measurable manual effort | 15–20 min/chart reduced to ~12 seconds - ~85% time reduction |
+| Automate manual abstraction | ~11–12 seconds of pipeline processing in one validated run, against an estimated 15–20 min/chart of manual abstraction; net effort saved not yet measured |
 | Build secure internal tools | Azure Managed Identity, Key Vault, PHI-aware redaction, audit logging |
 | Operate in regulated environments | HIPAA-conscious controls, data residency discipline, structured audit trail |
 | Build reusable patterns | Modular ingestion, redaction, prompt, output, observability, and deployment components |
